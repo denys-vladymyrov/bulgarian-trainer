@@ -1,0 +1,51 @@
+<section class="hero">
+  <div>
+    <h1>Учим болгарские глаголы</h1>
+    <p>Каждый день — немного новых глаголов и повторение старых. Ошибки возвращаются чаще, выученное — всё реже.</p>
+  </div>
+  <div class="today">
+    <div class="nums">
+      <div><b>{{ p.due().length }}</b><span>повторить</span></div>
+      <div><b>{{ p.newToday().length }}</b><span>новых</span></div>
+      <div><b>{{ p.streak() }}</b><span>дней подряд</span></div>
+    </div>
+    @if (todayCount()) {
+      <a class="btn big" routerLink="/learn" [queryParams]="{ mode: 'today' }">Начать занятие · {{ todayCount() }}</a>
+    } @else {
+      <p class="rest">На сегодня всё сделано. Можно потренировать свой набор или сложные глаголы.</p>
+    }
+    <p class="small">Сегодня отвечено: {{ p.daily().answered }}, без ошибок: {{ p.daily().correct }}</p>
+  </div>
+</section>
+
+<h2>Уровни</h2>
+<p class="sub">Отметь уровни, из которых брать новые глаголы.</p>
+<div class="levels">
+  @for (l of levels(); track l.level) {
+    <article class="lvl" [class.on]="l.active">
+      <label>
+        <input type="checkbox" [checked]="l.active" (change)="p.toggleLevel(l.level)" />
+        <span>{{ levelNames[l.level] }}</span>
+      </label>
+      <div class="meter" [attr.aria-label]="'Выучено ' + l.learned + ' из ' + l.total">
+        <i class="lr" [style.width.%]="(l.learned / l.total) * 100"></i>
+        <i class="lg" [style.width.%]="(l.learning / l.total) * 100"></i>
+      </div>
+      <p><b>{{ l.learned }}</b> выучено · {{ l.learning }} в процессе · {{ l.total }} всего</p>
+      @if (l.learned + l.learning > 0) {
+        <a class="lnk" routerLink="/learn" [queryParams]="{ mode: 'level', level: l.level }">Повторить 20 случайных →</a>
+      }
+    </article>
+  }
+</div>
+
+<div class="extra">
+  <a class="tile" routerLink="/learn" [queryParams]="{ mode: 'custom' }">
+    <b>Мой набор</b>
+    <span>{{ p.custom().size }} глаголов · собираешь сам на странице «Глаголы»</span>
+  </a>
+  <a class="tile" routerLink="/learn" [queryParams]="{ mode: 'hard' }">
+    <b>Сложные</b>
+    <span>{{ p.hard().length }} глаголов, в которых были ошибки</span>
+  </a>
+</div>

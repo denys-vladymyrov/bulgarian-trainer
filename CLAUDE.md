@@ -1,0 +1,53 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Overview
+
+"Bulgarian Verbs" is a Bulgarian verb trainer built with Angular 21. It is a static SPA with no backend. The UI is in Russian and the learning content is in Bulgarian, so user-facing strings must stay in Russian. Code comments are in English.
+
+## Commands
+
+```bash
+npm install
+npm start                                  # ng serve, dev server at http://localhost:4200
+npm run build                              # production build to dist/bg-verbs/browser
+npm run watch                              # dev build in watch mode
+npx prettier --write "src/**/*.{ts,html,scss}"   # formatting (.prettierrc: width 100, single quotes)
+```
+
+- Requires Node.js 20.19+ or 22.12+.
+- **There are no tests and no linter.** `npm test` (`ng test`) is in the scripts and `tsconfig.spec.json` expects Vitest, but `vitest` is not installed, there are no `*.spec.ts` files, and the schematics in `angular.json` generate files with `skipTests: true`. Use `npm run build` to verify changes: `tsconfig.json` enables `strict` and `strictTemplates`, so the build catches errors in both TS and templates.
+- Production build budgets: initial bundle 800 kB (warning) / 2 MB (error), per-component styles 4 kB (warning) / 8 kB (error). Shared styles (`.btn`, `.seg`, `.lnk`, CSS variables using `light-dark()`) live in `src/styles.scss`; don't duplicate them in components.
+- This is not a git repository.
+
+## Architecture
+
+All components are standalone. State lives in signals (`signal`/`computed`/`effect`); there are no NgModules and no RxJS store. Each component has its own `.html` and `.scss`, and templates use the new control flow (`@if`/`@for`). Routes are in `src/app/app.routes.ts`: `''` (Home), `learn`, `verbs`, `settings`.
+
+### Data: two layers
+
+1. **Dictionary.** `src/app/data/verbs.json` is loaded with a static `import` (`resolveJsonModule`) and is bundled into the app. Its fields are described by `Verb` in `core/models.ts`: `id`, `az`, `ti`, `ru`, `pf?`, `level` 1–3, `group` `'1'|'2'|'3'|'irr'`. **`id` is the key for progress and edits in localStorage, so never change or reuse existing ids.**
+2. **User edits.** `VerbService` (`core/verb.service.ts`) stores partial `VerbOverride` objects by id in localStorage under `bg-verbs.overrides`. `verbs()` is the base dictionary with the edits applied on top. All other code reads verbs through `VerbService.verbs()`/`get()` and never imports the JSON directly. The settings page can export the dictionary with edits applied, to replace `verbs.json`.
+
+### Progress: `ProgressService` (`core/progress.service.ts`)
+
+- A single signal `state: ProgressState` (`cards`, `settings`, `custom`, `daily`, `streak`) is stored in localStorage under `bg-verbs.progress`. Every change goes through the private `update(fn)`: it runs `structuredClone`, applies the mutation, calls `set` and saves. Don't mutate state any other way.
+- `storage.load()` merges saved data with the defaults **at the top level only**. A new field inside `settings` or another nested object will be `undefined` for existing users. Make such fields optional (like `typing?`) or give them a default when reading.
+- Leitner spaced repetition: `INTERVALS = [0,1,3,7,14,30,60,120]` days, where the array index is the box number. `grade(id, ok, wasNew)` moves the verb up one box after a mistake-free answer and back to box 1 after a mistake. A verb is "learned" when `box >= LEARNED_BOX` (3, a 7-day interval).
+- Dates are stored as `YYYY-MM-DD` strings in **local** time, produced by `today()`/`addDays()`/`dateKey()` in `core/text.ts`. The strings are compared lexicographically (`due <= today`). Don't use `toISOString()` for these keys: it returns the UTC date.
+- Derived lists: `due()` (due for review, active levels only), `newToday()` (`newPerDay` limit minus verbs already started today), `hard()` (had mistakes and `box < 3`). `todayQueue()` returns `due` first, then new verbs.
+
+### Session: `pages/learn/learn.ts`
+
+- The mode comes from the query parameter `?mode=today|custom|hard|level` (plus `&level=N` for `level`). The component reads the snapshot once, in its constructor. The route sets `runGuardsAndResolvers: 'always'`.
+- Each verb goes through the steps `intro` (new verbs only) → `meaning` → `az` → `ti`. A mistake on any step marks the item `failed`. When the item ends, `grade()` is called, and a failed verb is reinserted at position 3 of the queue with the `retry` flag. Retries don't affect progress.
+- `makeOptions()` builds the wrong answer options. For forms it uses `fakeForms()`: the same stem with endings from other conjugation groups, plus the other person's form. Fake forms for `irr` verbs are listed by hand in `IRREGULAR_FAKES`.
+- When `typing` is enabled in the settings, the `az`/`ti` steps are typed on the keyboard (`meaning` is always multiple choice). `isCorrect()` in `core/text.ts` checks the answer: it normalizes case, `ё→е` and punctuation, strips the pronoun "аз/ти", and accepts alternatives from `ALT_AZ`. Hotkeys: Enter, digits 1–4.
+
+### Other
+
+- Moving progress between devices: `exportJson`/`importJson` in `ProgressService`. Import only checks that the file contains `cards`.
+- `splitEnding()` splits a form into the stem it shares with the "аз" form and the ending, so the UI can highlight the ending.
+- Hosting requires an SPA fallback (every path serves `index.html`); `index.html` sets `<base href="/">`.
+- `.vscode/mcp.json` configures the Angular CLI MCP server (`npx @angular/cli mcp`).

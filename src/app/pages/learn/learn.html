@@ -1,0 +1,143 @@
+@if (item(); as it) {
+  <div class="top">
+    <a routerLink="/" class="back">← Выйти</a>
+    <span class="ttl">{{ title }}</span>
+    <span class="count">{{ finished() }} / {{ total() }}</span>
+  </div>
+  <div class="bar"><i [style.width.%]="total() ? (finished() / total()) * 100 : 0"></i></div>
+
+  <section class="card" [class.ok]="result() === true" [class.bad]="result() === false">
+    <header>
+      <span class="tag">{{ it.isNew && !it.retry ? 'Новый глагол' : it.retry ? 'Ещё раз' : 'Повторение' }}</span>
+      @if (step() !== 'intro') {
+        <span class="steps">
+          @for (n of [1, 2, 3]; track n) {
+            <i [class.on]="stepNo() >= n"></i>
+          }
+        </span>
+      }
+    </header>
+
+    @switch (step()) {
+      @case ('intro') {
+        <p class="hint">Запомни этот глагол</p>
+        <div class="intro">
+          <div><span class="pr">аз</span> <b>{{ it.verb.az }}</b></div>
+          <div><span class="pr">ти</span> <b>{{ parts()[0] }}<em>{{ parts()[1] }}</em></b></div>
+        </div>
+        <p class="ru">{{ it.verb.ru }}</p>
+        <p class="meta">
+          {{ groupNames[it.verb.group] }}
+          @if (it.verb.pf) {
+            · сов. вид: <b>{{ it.verb.pf }}</b>
+          }
+        </p>
+      }
+      @case ('meaning') {
+        <p class="hint">Что значит этот глагол?</p>
+        <p class="big">аз {{ it.verb.az }}</p>
+      }
+      @case ('az') {
+        <p class="hint">Как будет «я …» по-болгарски?</p>
+        <p class="ru">{{ it.verb.ru }}</p>
+        <p class="big"><span class="pr">аз</span> …</p>
+      }
+      @case ('ti') {
+        <p class="hint">Выбери форму для «ти»</p>
+        <p class="given">аз <b>{{ it.verb.az }}</b> — {{ it.verb.ru }}</p>
+        <p class="big"><span class="pr">ти</span> …</p>
+      }
+    }
+
+    @if (step() !== 'intro') {
+      @if (choice()) {
+        <div class="opts">
+          @for (o of options(); track o; let i = $index) {
+            <button
+              type="button"
+              class="opt"
+              [class.right]="result() !== null && o === expected()"
+              [class.wrong]="result() === false && o === picked()"
+              [disabled]="result() !== null"
+              (click)="pick(o)"
+            >
+              <small>{{ i + 1 }}</small>{{ step() === 'meaning' ? o : (step() === 'az' ? 'аз ' : 'ти ') + o }}
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="typed">
+          <span class="pr">{{ step() === 'az' ? 'аз' : 'ти' }}</span>
+          <input
+            #inp
+            lang="bg"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            [value]="answer()"
+            [readOnly]="result() !== null"
+            (input)="answer.set(inp.value)"
+            aria-label="Ответ"
+          />
+        </div>
+        <div class="keys">
+          @for (l of letters; track l) {
+            <button type="button" (click)="type(l)" [disabled]="result() !== null">{{ l }}</button>
+          }
+        </div>
+      }
+    }
+
+    <div class="fb" aria-live="polite">
+      @if (result() === true) {
+        <span class="y">Верно!</span>
+      } @else if (result() === false) {
+        <span class="n">Правильно:</span>
+        @if (step() === 'meaning') {
+          <b>{{ it.verb.ru }}</b>
+        } @else if (step() === 'az') {
+          аз <b>{{ it.verb.az }}</b>
+        } @else {
+          ти <b>{{ parts()[0] }}<em>{{ parts()[1] }}</em></b>
+        }
+      }
+    </div>
+
+    <div class="act">
+      @if (step() === 'intro') {
+        <button class="btn" (click)="next()">Запомнил, проверь меня →</button>
+      } @else if (result() !== null) {
+        <button class="btn" (click)="next()">Дальше →</button>
+      } @else {
+        @if (!choice()) {
+          <button class="btn" (click)="check()" [disabled]="!answer().trim()">Проверить</button>
+        }
+        <button class="btn alt" (click)="giveUp()">Не знаю</button>
+      }
+    </div>
+  </section>
+  <p class="kbd">Можно и с клавиатуры: 1–4 — выбрать вариант, Enter — дальше.</p>
+} @else if (started()) {
+  <section class="card done">
+    @if (total() === 0) {
+      <h2>На сейчас всё</h2>
+      <p>
+        @if (mode === 'custom') {
+          В твоём наборе пока нет глаголов. Отметь их на странице «Глаголы».
+        } @else if (mode === 'hard') {
+          Сложных глаголов нет — отлично!
+        } @else {
+          Повторять пока нечего, а лимит новых глаголов на сегодня выбран. Можно добавить уровень или увеличить лимит в настройках.
+        }
+      </p>
+    } @else {
+      <h2>Готово!</h2>
+      <p class="score"><b>{{ perfect() }}</b> из {{ total() }} без ошибок</p>
+      <p>Глаголы с ошибками вернутся завтра, остальные — через несколько дней.</p>
+    }
+    <div class="act">
+      <a class="btn" routerLink="/">На главную</a>
+      <a class="btn alt" routerLink="/verbs">Все глаголы</a>
+    </div>
+  </section>
+}

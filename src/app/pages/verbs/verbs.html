@@ -1,0 +1,76 @@
+<div class="head">
+  <div>
+    <h1>Глаголы</h1>
+    <p class="sub">Отмечай галочкой глаголы для своего набора. Нашёл ошибку — нажми «править».</p>
+  </div>
+  <button class="btn" (click)="train()" [disabled]="!p.custom().size">Тренировать набор · {{ p.custom().size }}</button>
+</div>
+
+<div class="filters">
+  <input class="search" type="search" placeholder="Поиск: спя, спать…" [value]="query()" (input)="query.set($any($event.target).value)" aria-label="Поиск" />
+  <div class="seg">
+    @for (l of [0, 1, 2, 3]; track l) {
+      <button [attr.aria-pressed]="level() === l" (click)="level.set(l)">{{ l ? 'Ур. ' + l : 'Все уровни' }}</button>
+    }
+  </div>
+  <div class="seg">
+    @for (f of statusFilters; track f[0]) {
+      <button [attr.aria-pressed]="status() === f[0]" (click)="status.set(f[0])">{{ f[1] }}</button>
+    }
+  </div>
+</div>
+
+<div class="tools">
+  <span>Показано: {{ list().length }}</span>
+  <button class="lnk" (click)="selectShown()">Добавить все показанные в набор</button>
+  <button class="lnk" (click)="unselectShown()">Убрать показанные из набора</button>
+</div>
+
+<ul class="list">
+  @for (v of list(); track v.id) {
+    <li [class.sel]="p.custom().has(v.id)">
+      @if (editing() === v.id) {
+        <div class="edit">
+          <label>аз <input #az [value]="v.az" /></label>
+          <label>ти <input #ti [value]="v.ti" /></label>
+          <label>перевод <input #ru [value]="v.ru" /></label>
+          <label>сов. вид <input #pf [value]="v.pf ?? ''" /></label>
+          <div class="act">
+            <button class="btn" (click)="saveEdit(v, az.value, ti.value, ru.value, pf.value)">Сохранить</button>
+            <button class="btn alt" (click)="editing.set(null)">Отмена</button>
+            @if (vs.isEdited(v.id)) {
+              <button class="lnk" (click)="vs.resetEdit(v.id); editing.set(null)">Вернуть исходное</button>
+            }
+          </div>
+        </div>
+      } @else {
+        <label class="chk">
+          <input type="checkbox" [checked]="p.custom().has(v.id)" (change)="p.toggleCustom(v.id)" [attr.aria-label]="'В набор: ' + v.az" />
+        </label>
+        <div class="forms">
+          <b>{{ v.az }}</b>
+          <span class="ti">ти {{ ending(v)[0] }}<em>{{ ending(v)[1] }}</em></span>
+        </div>
+        <div class="ru">
+          {{ v.ru }}
+          @if (v.pf) {
+            <small>сов. {{ v.pf }}</small>
+          }
+        </div>
+        <div class="meta">
+          <span class="lv">ур. {{ v.level }}</span>
+          <span class="st {{ p.status(v.id) }}">{{ statusLabels[p.status(v.id)] }}</span>
+          @if (p.card(v.id)?.wrong) {
+            <span class="err">ошибок: {{ p.card(v.id)?.wrong }}</span>
+          }
+          @if (vs.isEdited(v.id)) {
+            <span class="ed">исправлен</span>
+          }
+          <button class="lnk" (click)="editing.set(v.id)">править</button>
+        </div>
+      }
+    </li>
+  } @empty {
+    <li class="empty">Ничего не найдено.</li>
+  }
+</ul>

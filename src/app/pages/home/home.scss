@@ -1,0 +1,27 @@
+.hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: center; margin-bottom: 32px;
+  @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-family: Unbounded, sans-serif; font-weight: 600; font-size: clamp(28px, 5vw, 44px); line-height: 1.05; margin: 0 0 12px; }
+  p { color: var(--mute); margin: 0; font-size: 17px; } }
+.today { background: var(--g); color: #fff; border-radius: 22px; padding: 24px;
+  .nums { display: flex; gap: 22px; margin-bottom: 18px; flex-wrap: wrap;
+    div { display: flex; flex-direction: column; } b { font-size: 38px; line-height: 1; } span { opacity: .85; font-size: 14px; } }
+  .btn.big { background: #fff; color: #0b3d2c; width: 100%; justify-content: center; font-size: 18px; }
+  .rest { color: #fff; margin: 0; }
+  .small { color: rgba(255, 255, 255, .8); font-size: 13px; margin: 12px 0 0; } }
+h2 { margin: 0; font-size: 22px; }
+.sub { color: var(--mute); margin: 4px 0 14px; }
+.levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+  @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); } }
+.lvl { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 18px; opacity: .7;
+  &.on { border-color: var(--g); opacity: 1; }
+  label { display: flex; gap: 10px; align-items: center; font-weight: 600; cursor: pointer; }
+  input { width: 20px; height: 20px; accent-color: var(--g); }
+  p { margin: 10px 0 6px; color: var(--mute); font-size: 14px; b { color: var(--ink); font-size: 18px; } } }
+.meter { display: flex; height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 14px;
+  .lr { background: var(--g); } .lg { background: #f0b429; } }
+.lnk { color: var(--gd); font-size: 14px; }
+.extra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 24px;
+  @media (max-width: 560px) { grid-template-columns: minmax(0, 1fr); } }
+.tile { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 18px; background: var(--soft);
+  color: var(--ink); text-decoration: none; border: 2px solid transparent;
+  &:hover { border-color: var(--g); } b { font-size: 18px; } span { color: var(--mute); font-size: 14px; } }

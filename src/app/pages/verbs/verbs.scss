@@ -1,0 +1,28 @@
+.head { display: flex; gap: 16px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; margin-bottom: 18px;
+  h1 { margin: 0; font-family: Unbounded, sans-serif; font-weight: 600; font-size: clamp(26px, 4vw, 36px); }
+  .sub { color: var(--mute); margin: 6px 0 0; } }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.search { font: inherit; font-size: 16px; flex: 1 1 220px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line);
+  background: var(--card); color: var(--ink); }
+.tools { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; color: var(--mute); font-size: 14px; margin-bottom: 10px; }
+.list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+li { display: grid; grid-template-columns: 40px minmax(0, 1.1fr) minmax(0, 1.4fr) auto; gap: 10px; align-items: center;
+  padding: 10px 4px; border-bottom: 1px solid var(--line);
+  &.sel { background: var(--soft); }
+  @media (max-width: 680px) { grid-template-columns: 40px minmax(0, 1fr); .ru, .meta { grid-column: 2; } } }
+.chk { display: grid; place-items: center; height: 40px; cursor: pointer;
+  input { width: 20px; height: 20px; accent-color: var(--g); } }
+.forms { display: flex; flex-direction: column; b { font-size: 18px; } .ti { color: var(--mute); } }
+em { font-style: normal; color: var(--gd); background: var(--gs); border-radius: 4px; padding: 0 2px; }
+.ru small { display: block; color: var(--mute); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; font-size: 13px;
+  @media (max-width: 680px) { justify-content: flex-start; }
+  span { padding: 2px 8px; border-radius: 99px; background: var(--soft); white-space: nowrap; }
+  .st.learning { background: #fdf0cc; color: #7a5600; } .st.learned { background: var(--gs); color: var(--gd); }
+  .err { background: var(--rs); color: var(--r); } .ed { background: #e6ecff; color: #2a4bb5; } }
+.edit { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  @media (max-width: 680px) { grid-template-columns: minmax(0, 1fr); }
+  label { display: flex; flex-direction: column; font-size: 13px; color: var(--mute); }
+  input { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); }
+  .act { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; } }
+.empty { display: block; color: var(--mute); padding: 24px 4px; }

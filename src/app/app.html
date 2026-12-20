@@ -1,0 +1,11 @@
+<nav class="nav">
+  <a routerLink="/" class="logo">глаголи<span>.bg</span></a>
+  <div class="links">
+    <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }">Сегодня</a>
+    <a routerLink="/verbs" routerLinkActive="on">Глаголы</a>
+    <a routerLink="/settings" routerLinkActive="on">Настройки</a>
+  </div>
+</nav>
+<main class="page">
+  <router-outlet />
+</main>

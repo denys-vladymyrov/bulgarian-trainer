@@ -1,0 +1,48 @@
+<h1>Настройки</h1>
+
+<section>
+  <h2>Занятия</h2>
+  <label class="row">
+    <span>Новых глаголов в день</span>
+    <input type="number" min="1" max="50" [value]="p.settings().newPerDay" (change)="setNew($any($event.target).value)" />
+  </label>
+  <div class="row col">
+    <span>Брать новые глаголы из уровней</span>
+    @for (l of [1, 2, 3]; track l) {
+      <label class="chk">
+        <input type="checkbox" [checked]="p.settings().levels.includes(l)" (change)="p.toggleLevel(l)" />
+        {{ levelNames[l] }}
+      </label>
+    }
+  </div>
+  <label class="row chk">
+    <input type="checkbox" [checked]="!!p.settings().typing" (change)="p.setSettings({ typing: $any($event.target).checked })" />
+    <span>Вписывать формы «аз» и «ти» с клавиатуры (сложнее, чем выбирать)</span>
+  </label>
+</section>
+
+<section>
+  <h2>Прогресс</h2>
+  <p class="sub">Прогресс хранится только в этом браузере. Чтобы перенести его на другой компьютер, сохрани файл и загрузи его там.</p>
+  <div class="act">
+    <button class="btn alt" (click)="exportProgress()">Сохранить прогресс в файл</button>
+    <label class="btn alt">
+      Загрузить из файла
+      <input #file type="file" accept="application/json,.json" hidden (change)="importProgress(file)" />
+    </label>
+    <button class="btn danger" (click)="reset()">{{ confirmReset() ? 'Точно сбросить? Нажми ещё раз' : 'Сбросить прогресс' }}</button>
+  </div>
+</section>
+
+<section>
+  <h2>Словарь</h2>
+  <p class="sub">
+    Исправлено глаголов: {{ editedCount }}. Исправления тоже хранятся в браузере. Чтобы сохранить их в проект навсегда, скачай словарь и замени им файл
+    <code>src/app/data/verbs.json</code>.
+  </p>
+  <button class="btn alt" (click)="exportVerbs()">Скачать verbs.json</button>
+</section>
+
+@if (msg()) {
+  <p class="msg">{{ msg() }}</p>
+}
