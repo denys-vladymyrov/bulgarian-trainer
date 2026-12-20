@@ -3,7 +3,7 @@ import data from '../data/verbs.json';
 import { Verb, VerbOverride } from './models';
 import { load, save } from './storage';
 
-const KEY = 'bg-verbs.overrides';
+const KEY = 'bulgarian-trainer.overrides';
 
 /** Verb dictionary plus the user's own edits (stored in the browser). */
 @Injectable({ providedIn: 'root' })

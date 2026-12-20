@@ -4,14 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-"Bulgarian Verbs" is a Bulgarian verb trainer built with Angular 21. It is a static SPA with no backend. The UI is in Russian and the learning content is in Bulgarian, so user-facing strings must stay in Russian. Code comments are in English.
+"Bulgarian Trainer" (`bulgarian-trainer`) is a Bulgarian language trainer built with Angular 21. It currently covers verbs only; other vocabulary is planned, so keep names and UI copy that aren't verb-specific generic. It is a static SPA with no backend. The UI is in Russian and the learning content is in Bulgarian, so user-facing strings must stay in Russian. Code comments are in English.
 
 ## Commands
 
 ```bash
 npm install
 npm start                                  # ng serve, dev server at http://localhost:4200
-npm run build                              # production build to dist/bg-verbs/browser
+npm run build                              # production build to dist/bulgarian-trainer/browser
 npm run watch                              # dev build in watch mode
 npx prettier --write "src/**/*.{ts,html,scss}"   # formatting (.prettierrc: width 100, single quotes)
 ```
@@ -19,7 +19,6 @@ npx prettier --write "src/**/*.{ts,html,scss}"   # formatting (.prettierrc: widt
 - Requires Node.js 20.19+ or 22.12+.
 - **There are no tests and no linter.** `npm test` (`ng test`) is in the scripts and `tsconfig.spec.json` expects Vitest, but `vitest` is not installed, there are no `*.spec.ts` files, and the schematics in `angular.json` generate files with `skipTests: true`. Use `npm run build` to verify changes: `tsconfig.json` enables `strict` and `strictTemplates`, so the build catches errors in both TS and templates.
 - Production build budgets: initial bundle 800 kB (warning) / 2 MB (error), per-component styles 4 kB (warning) / 8 kB (error). Shared styles (`.btn`, `.seg`, `.lnk`, CSS variables using `light-dark()`) live in `src/styles.scss`; don't duplicate them in components.
-- This is not a git repository.
 
 ## Architecture
 
@@ -28,11 +27,11 @@ All components are standalone. State lives in signals (`signal`/`computed`/`effe
 ### Data: two layers
 
 1. **Dictionary.** `src/app/data/verbs.json` is loaded with a static `import` (`resolveJsonModule`) and is bundled into the app. Its fields are described by `Verb` in `core/models.ts`: `id`, `az`, `ti`, `ru`, `pf?`, `level` 1–3, `group` `'1'|'2'|'3'|'irr'`. **`id` is the key for progress and edits in localStorage, so never change or reuse existing ids.**
-2. **User edits.** `VerbService` (`core/verb.service.ts`) stores partial `VerbOverride` objects by id in localStorage under `bg-verbs.overrides`. `verbs()` is the base dictionary with the edits applied on top. All other code reads verbs through `VerbService.verbs()`/`get()` and never imports the JSON directly. The settings page can export the dictionary with edits applied, to replace `verbs.json`.
+2. **User edits.** `VerbService` (`core/verb.service.ts`) stores partial `VerbOverride` objects by id in localStorage under `bulgarian-trainer.overrides`. `verbs()` is the base dictionary with the edits applied on top. All other code reads verbs through `VerbService.verbs()`/`get()` and never imports the JSON directly. The settings page can export the dictionary with edits applied, to replace `verbs.json`.
 
 ### Progress: `ProgressService` (`core/progress.service.ts`)
 
-- A single signal `state: ProgressState` (`cards`, `settings`, `custom`, `daily`, `streak`) is stored in localStorage under `bg-verbs.progress`. Every change goes through the private `update(fn)`: it runs `structuredClone`, applies the mutation, calls `set` and saves. Don't mutate state any other way.
+- A single signal `state: ProgressState` (`cards`, `settings`, `custom`, `daily`, `streak`) is stored in localStorage under `bulgarian-trainer.progress`. Every change goes through the private `update(fn)`: it runs `structuredClone`, applies the mutation, calls `set` and saves. Don't mutate state any other way.
 - `storage.load()` merges saved data with the defaults **at the top level only**. A new field inside `settings` or another nested object will be `undefined` for existing users. Make such fields optional (like `typing?`) or give them a default when reading.
 - Leitner spaced repetition: `INTERVALS = [0,1,3,7,14,30,60,120]` days, where the array index is the box number. `grade(id, ok, wasNew)` moves the verb up one box after a mistake-free answer and back to box 1 after a mistake. A verb is "learned" when `box >= LEARNED_BOX` (3, a 7-day interval).
 - Dates are stored as `YYYY-MM-DD` strings in **local** time, produced by `today()`/`addDays()`/`dateKey()` in `core/text.ts`. The strings are compared lexicographically (`due <= today`). Don't use `toISOString()` for these keys: it returns the UTC date.
@@ -50,4 +49,5 @@ All components are standalone. State lives in signals (`signal`/`computed`/`effe
 - Moving progress between devices: `exportJson`/`importJson` in `ProgressService`. Import only checks that the file contains `cards`.
 - `splitEnding()` splits a form into the stem it shares with the "аз" form and the ending, so the UI can highlight the ending.
 - Hosting requires an SPA fallback (every path serves `index.html`); `index.html` sets `<base href="/">`.
+- Renaming the localStorage keys (`bulgarian-trainer.progress`, `bulgarian-trainer.overrides`) wipes users' saved progress and edits, so once the app has real users any rename needs a migration from the old keys.
 - `.vscode/mcp.json` configures the Angular CLI MCP server (`npx @angular/cli mcp`).

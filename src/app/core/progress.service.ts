@@ -4,7 +4,7 @@ import { load, save } from './storage';
 import { addDays, today } from './text';
 import { VerbService } from './verb.service';
 
-const KEY = 'bg-verbs.progress';
+const KEY = 'bulgarian-trainer.progress';
 
 /** Days until a verb in box N is reviewed again (index = box). */
 export const INTERVALS = [0, 1, 3, 7, 14, 30, 60, 120];

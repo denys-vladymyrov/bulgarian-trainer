@@ -34,7 +34,7 @@ export class SettingsPage {
   }
 
   exportProgress(): void {
-    this.download(`bg-verbs-progress-${new Date().toISOString().slice(0, 10)}.json`, this.p.exportJson());
+    this.download(`bulgarian-trainer-progress-${new Date().toISOString().slice(0, 10)}.json`, this.p.exportJson());
   }
 
   exportVerbs(): void {

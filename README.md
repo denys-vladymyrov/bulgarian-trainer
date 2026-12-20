@@ -1,6 +1,6 @@
-# Bulgarian Verbs
+# Bulgarian Trainer
 
-A Bulgarian verb trainer built with Angular 21. The dictionary has 562 imperfective verbs split into three levels. Each verb comes with a Russian translation, its "аз" (1st person singular) and "ти" (2nd person singular) forms, and its perfective pair where one exists.
+A Bulgarian language trainer built with Angular 21. It currently covers verbs: the dictionary has 562 imperfective verbs split into three levels. Each verb comes with a Russian translation, its "аз" (1st person singular) and "ти" (2nd person singular) forms, and its perfective pair where one exists.
 
 The app's interface is in Russian.
 
@@ -15,7 +15,7 @@ npm start          # or: ng serve
 
 Open http://localhost:4200.
 
-To build for hosting, run `npm run build`. The output goes to `dist/bg-verbs/browser`. It is a static site with no server, so you can deploy it to GitHub Pages, Netlify and similar hosts. The host must serve `index.html` for every path (SPA fallback).
+To build for hosting, run `npm run build`. The output goes to `dist/bulgarian-trainer/browser`. It is a static site with no server, so you can deploy it to GitHub Pages, Netlify and similar hosts. The host must serve `index.html` for every path (SPA fallback).
 
 ## How it teaches
 

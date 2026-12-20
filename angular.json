@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "bg-verbs": {
+    "bulgarian-trainer": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -92,10 +92,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "bg-verbs:build:production"
+              "buildTarget": "bulgarian-trainer:build:production"
             },
             "development": {
-              "buildTarget": "bg-verbs:build:development"
+              "buildTarget": "bulgarian-trainer:build:development"
             }
           },
           "defaultConfiguration": "development"
