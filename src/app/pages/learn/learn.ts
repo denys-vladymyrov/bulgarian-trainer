@@ -140,17 +140,15 @@ export class Learn {
     const others = shuffle(this.verbs.verbs().filter((x) => x.id !== v.id && x.ru !== v.ru));
     const sameLevel = others.filter((x) => x.level === v.level);
     if (s === 'az') {
-      // Two verbs, each with one wrong form. A shared stem gives no hint,
-      // so picking the answer takes both the meaning and the form.
-      const other = sameLevel[0] ?? others[0];
-      opts.add(wrongAz(v));
-      if (other) {
-        opts.add(other.az);
-        opts.add(wrongAz(other));
+      // Four different verbs. Same group first, so the endings look alike
+      // and only the meaning tells the options apart.
+      const sameGroup = (x: Verb) => x.group === v.group;
+      const pool = [...sameLevel.filter(sameGroup), ...others.filter(sameGroup), ...sameLevel];
+      for (const x of pool) {
+        if (opts.size < 4 && !isCorrect(v.az, x.az, 'az')) opts.add(x.az);
       }
-      for (const x of sameLevel) if (opts.size < 4) opts.add(x.az);
     } else if (s === 'ti') {
-      for (const f of shuffle(fakeForms(v, 'ti'))) if (opts.size < 4) opts.add(f);
+      for (const f of shuffle(fakeForms(v))) if (opts.size < 4) opts.add(f);
       if (opts.size < 4) opts.add(v.az);
       for (const x of sameLevel) if (opts.size < 4) opts.add(x.ti);
     }
@@ -245,27 +243,14 @@ export class Learn {
 }
 
 const ENDINGS = ['еш', 'иш', 'аш', 'яш'];
-const IRREGULAR_FAKES: Record<string, { az: string[]; ti: string[] }> = {
-  съм: { az: ['сме', 'са', 'е'], ti: ['сте', 'е', 'са'] },
-  ям: { az: ['ядя', 'ядем', 'яде'], ti: ['яш', 'ядиш', 'яде'] },
+const IRREGULAR_FAKES: Record<string, string[]> = {
+  съм: ['сте', 'е', 'са'],
+  ям: ['яш', 'ядиш', 'яде'],
 };
 
-/** A random wrong "аз" option for a verb: its "ти" form (mixing up the person) or a wrong ending. */
-function wrongAz(v: Verb): string {
-  const wrong = [v.ti, ...fakeForms(v, 'az')].filter((f) => !isCorrect(v.az, f, 'az'));
-  return shuffle(wrong)[0] ?? v.ti;
-}
-
-/** Plausible but wrong forms: the same stem with another ending. */
-function fakeForms(v: Verb, person: 'az' | 'ti'): string[] {
-  if (v.group === 'irr') return IRREGULAR_FAKES[v.az]?.[person] ?? [];
+/** Plausible but wrong "ти" forms: the same stem with another ending. */
+function fakeForms(v: Verb): string[] {
+  if (v.group === 'irr') return IRREGULAR_FAKES[v.az] ?? [];
   const stem = v.group === '3' ? v.az.slice(0, -2) : v.az.slice(0, -1);
-  const out =
-    person === 'ti'
-      ? ENDINGS.map((e) => stem + e)
-      : v.group === '3'
-        ? [stem + 'я', stem + 'а']
-        : [stem + 'ам', stem + (v.az.endsWith('я') ? 'а' : 'я')];
-  const right = person === 'ti' ? v.ti : v.az;
-  return out.filter((f) => f !== right && f.length > 2);
+  return ENDINGS.map((e) => stem + e).filter((f) => f !== v.ti && f.length > 2);
 }
