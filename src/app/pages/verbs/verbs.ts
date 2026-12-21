@@ -57,7 +57,7 @@ export class Verbs {
   });
 
   ending(v: Verb): [string, string] {
-    return splitEnding(v.az, v.ti);
+    return splitEnding(v, v.ti);
   }
 
   selectShown(): void {

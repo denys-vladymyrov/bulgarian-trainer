@@ -72,13 +72,13 @@ export class Learn {
   });
   readonly parts = computed(() => {
     const v = this.item()?.verb;
-    return v ? splitEnding(v.az, v.ti) : ['', ''];
+    return v ? splitEnding(v, v.ti) : ['', ''];
   });
   /** Full present tense (intro card, and after the "ти" answer), endings split off for highlighting. */
   readonly forms = computed(() => {
     const v = this.item()?.verb;
     if (!v) return [];
-    return conjugate(v).map((f, i) => ({ pr: PRONOUNS[i], parts: splitEnding(v.az, f) }));
+    return conjugate(v).map((f, i) => ({ pr: PRONOUNS[i], parts: splitEnding(v, f) }));
   });
 
   constructor() {

@@ -1,3 +1,5 @@
+import { Verb } from './models';
+
 /** Alternative correct "аз" forms. */
 const ALT_AZ: Record<string, string[]> = {
   знам: ['зная'],
@@ -22,10 +24,14 @@ export function isCorrect(expected: string, answer: string, person: 'az' | 'ti')
   return person === 'az' && (ALT_AZ[expected] ?? []).includes(a);
 }
 
-/** Splits a form into the stem shared with "аз" and the ending, for highlighting. */
-export function splitEnding(az: string, form: string): [string, string] {
+/**
+ * Splits a form into the stem shared with "аз" and the ending, for highlighting.
+ * The stem is "аз" minus its ending: -а/-я (мог|а), or -ам/-ям in group 3 (казв|ам).
+ */
+export function splitEnding(v: Verb, form: string): [string, string] {
+  const max = v.az.length - (v.group === '3' ? 2 : 1);
   let i = 0;
-  while (i < form.length && i < az.length - 1 && form[i] === az[i]) i++;
+  while (i < form.length && i < max && form[i] === v.az[i]) i++;
   return [form.slice(0, i), form.slice(i)];
 }
 
