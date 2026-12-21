@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 npm install
-npm start                                  # ng serve, dev server at http://localhost:4200
+npm start                                  # ng serve, dev server at http://localhost:4300
 npm run build                              # production build to dist/bulgarian-trainer/browser
 npm run watch                              # dev build in watch mode
 npx prettier --write "src/**/*.{ts,html,scss}"   # formatting (.prettierrc: width 100, single quotes)
