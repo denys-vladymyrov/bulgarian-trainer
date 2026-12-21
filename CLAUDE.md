@@ -40,9 +40,9 @@ All components are standalone. State lives in signals (`signal`/`computed`/`effe
 ### Session: `pages/learn/learn.ts`
 
 - The mode comes from the query parameter `?mode=today|custom|hard|level` (plus `&level=N` for `level`). The component reads the snapshot once, in its constructor. The route sets `runGuardsAndResolvers: 'always'`.
-- Each verb goes through the steps `intro` (new verbs only) → `meaning` → `az` → `ti`. A mistake on any step marks the item `failed`. When the item ends, `grade()` is called, and a failed verb is reinserted at position 3 of the queue with the `retry` flag. Retries don't affect progress.
-- `makeOptions()` builds the wrong answer options. For forms it uses `fakeForms()`: the same stem with endings from other conjugation groups, plus the other person's form. Fake forms for `irr` verbs are listed by hand in `IRREGULAR_FAKES`.
-- When `typing` is enabled in the settings, the `az`/`ti` steps are typed on the keyboard (`meaning` is always multiple choice). `isCorrect()` in `core/text.ts` checks the answer: it normalizes case, `ё→е` and punctuation, strips the pronoun "аз/ти", and accepts alternatives from `ALT_AZ`. Hotkeys: Enter, digits 1–4.
+- Each verb goes through the steps `intro` (new verbs only) → `az` → `ti`. There is no separate "what does it mean" step: `az` asks for the Bulgarian form from the Russian meaning, which also trains recognition. A mistake on any step marks the item `failed`. When the item ends, `grade()` is called, and a failed verb is reinserted at position 3 of the queue with the `retry` flag. Retries don't affect progress.
+- `makeOptions()` builds the wrong answer options. For `az` they are two verbs, each with one wrong form (`wrongAz()`), so a shared stem doesn't give the answer away. For forms it uses `fakeForms()`: the same stem with endings from other conjugation groups, plus the other person's form. Fake forms for `irr` verbs are listed by hand in `IRREGULAR_FAKES`.
+- When `typing` is enabled in the settings, the `az`/`ti` steps are typed on the keyboard. `isCorrect()` in `core/text.ts` checks the answer: it normalizes case, `ё→е` and punctuation, strips the pronoun "аз/ти", and accepts alternatives from `ALT_AZ`. Hotkeys: Enter, digits 1–4.
 
 ### Other
 

@@ -15,7 +15,7 @@ import { ProgressService } from '../../core/progress.service';
 import { isCorrect, shuffle, splitEnding } from '../../core/text';
 import { VerbService } from '../../core/verb.service';
 
-type Step = 'intro' | 'meaning' | 'az' | 'ti';
+type Step = 'intro' | 'az' | 'ti';
 
 interface SessionItem {
   verb: Verb;
@@ -50,7 +50,7 @@ export class Learn {
 
   readonly queue = signal<SessionItem[]>([]);
   readonly item = computed(() => this.queue()[0]);
-  readonly step = signal<Step>('meaning');
+  readonly step = signal<Step>('az');
   readonly answer = signal('');
   /** null = not checked yet, true/false = result */
   readonly result = signal<boolean | null>(null);
@@ -64,11 +64,11 @@ export class Learn {
 
   readonly input = viewChild<ElementRef<HTMLInputElement>>('inp');
 
-  readonly stepNo = computed(() => ({ intro: 0, meaning: 1, az: 2, ti: 3 })[this.step()]);
+  readonly stepNo = computed(() => ({ intro: 0, az: 1, ti: 2 })[this.step()]);
   readonly expected = computed(() => {
     const v = this.item()?.verb;
     if (!v) return '';
-    return this.step() === 'az' ? v.az : this.step() === 'ti' ? v.ti : v.ru;
+    return this.step() === 'az' ? v.az : this.step() === 'ti' ? v.ti : '';
   });
   readonly parts = computed(() => {
     const v = this.item()?.verb;
@@ -121,7 +121,7 @@ export class Learn {
     const it = this.item();
     if (!it) return;
     this.reset();
-    this.step.set(it.isNew && !it.retry ? 'intro' : 'meaning');
+    this.step.set(it.isNew && !it.retry ? 'intro' : 'az');
     this.makeOptions();
   }
 
@@ -139,12 +139,15 @@ export class Learn {
     const opts = new Set<string>([this.expected()]);
     const others = shuffle(this.verbs.verbs().filter((x) => x.id !== v.id && x.ru !== v.ru));
     const sameLevel = others.filter((x) => x.level === v.level);
-    if (s === 'meaning') {
-      for (const x of sameLevel) if (opts.size < 4) opts.add(x.ru);
-    } else if (s === 'az') {
-      // Mixing up the person is a typical mistake, so the "ти" form is among the options too
-      opts.add(v.ti);
-      for (const f of shuffle(fakeForms(v, 'az'))) if (opts.size < 3) opts.add(f);
+    if (s === 'az') {
+      // Two verbs, each with one wrong form. A shared stem gives no hint,
+      // so picking the answer takes both the meaning and the form.
+      const other = sameLevel[0] ?? others[0];
+      opts.add(wrongAz(v));
+      if (other) {
+        opts.add(other.az);
+        opts.add(wrongAz(other));
+      }
       for (const x of sameLevel) if (opts.size < 4) opts.add(x.az);
     } else if (s === 'ti') {
       for (const f of shuffle(fakeForms(v, 'ti'))) if (opts.size < 4) opts.add(f);
@@ -155,20 +158,20 @@ export class Learn {
   }
 
   /** true = this step is answered by picking an option, not by typing. */
-  readonly choice = computed(() => this.step() === 'meaning' || !this.progress.settings().typing);
+  readonly choice = computed(() => !this.progress.settings().typing);
 
   pick(opt: string): void {
     const s = this.step();
     if (this.result() !== null || s === 'intro') return;
     this.picked.set(opt);
-    this.mark(s === 'meaning' ? opt === this.expected() : isCorrect(this.expected(), opt, s));
+    this.mark(isCorrect(this.expected(), opt, s));
   }
 
   check(): void {
     if (this.result() !== null) return this.next();
     const s = this.step();
     if (s === 'intro') return this.next();
-    if (s === 'meaning' || this.choice() || !this.answer().trim()) return;
+    if (this.choice() || !this.answer().trim()) return;
     this.mark(isCorrect(this.expected(), this.answer(), s));
   }
 
@@ -185,7 +188,7 @@ export class Learn {
   next(): void {
     const s = this.step();
     if (s !== 'intro' && this.result() === null) return;
-    const order: Step[] = ['intro', 'meaning', 'az', 'ti'];
+    const order: Step[] = ['intro', 'az', 'ti'];
     if (s !== 'ti') {
       this.reset();
       this.step.set(order[order.indexOf(s) + 1]);
@@ -246,6 +249,12 @@ const IRREGULAR_FAKES: Record<string, { az: string[]; ti: string[] }> = {
   съм: { az: ['сме', 'са', 'е'], ti: ['сте', 'е', 'са'] },
   ям: { az: ['ядя', 'ядем', 'яде'], ti: ['яш', 'ядиш', 'яде'] },
 };
+
+/** A random wrong "аз" option for a verb: its "ти" form (mixing up the person) or a wrong ending. */
+function wrongAz(v: Verb): string {
+  const wrong = [v.ti, ...fakeForms(v, 'az')].filter((f) => !isCorrect(v.az, f, 'az'));
+  return shuffle(wrong)[0] ?? v.ti;
+}
 
 /** Plausible but wrong forms: the same stem with another ending. */
 function fakeForms(v: Verb, person: 'az' | 'ti'): string[] {

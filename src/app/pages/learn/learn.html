@@ -11,7 +11,7 @@
       <span class="tag">{{ it.isNew && !it.retry ? 'Новый глагол' : it.retry ? 'Ещё раз' : 'Повторение' }}</span>
       @if (step() !== 'intro') {
         <span class="steps">
-          @for (n of [1, 2, 3]; track n) {
+          @for (n of [1, 2]; track n) {
             <i [class.on]="stepNo() >= n"></i>
           }
         </span>
@@ -36,14 +36,9 @@
           }
         </p>
       }
-      @case ('meaning') {
-        <p class="hint">Что значит этот глагол?</p>
-        <p class="big">аз {{ it.verb.az }}</p>
-      }
       @case ('az') {
         <p class="hint">Как будет «я …» по-болгарски?</p>
-        <p class="ru">{{ it.verb.ru }}</p>
-        <p class="big"><span class="pr">аз</span> …</p>
+        <p class="big">{{ it.verb.ru }}</p>
       }
       @case ('ti') {
         <p class="hint">Выбери форму для «ти»</p>
@@ -64,7 +59,7 @@
               [disabled]="result() !== null"
               (click)="pick(o)"
             >
-              <small>{{ i + 1 }}</small>{{ step() === 'meaning' ? o : (step() === 'az' ? 'аз ' : 'ти ') + o }}
+              <small>{{ i + 1 }}</small>{{ (step() === 'az' ? 'аз ' : 'ти ') + o }}
             </button>
           }
         </div>
@@ -96,9 +91,7 @@
         <span class="y">Верно!</span>
       } @else if (result() === false) {
         <span class="n">Правильно:</span>
-        @if (step() === 'meaning') {
-          <b>{{ it.verb.ru }}</b>
-        } @else if (step() === 'az') {
+        @if (step() === 'az') {
           аз <b>{{ it.verb.az }}</b>
         } @else {
           ти <b>{{ parts()[0] }}<em>{{ parts()[1] }}</em></b>
