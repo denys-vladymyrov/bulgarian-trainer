@@ -22,8 +22,11 @@
       @case ('intro') {
         <p class="hint">Запомни этот глагол</p>
         <div class="intro">
-          <div><span class="pr">аз</span> <b>{{ it.verb.az }}</b></div>
-          <div><span class="pr">ти</span> <b>{{ parts()[0] }}<em>{{ parts()[1] }}</em></b></div>
+          @for (f of forms(); track f.pr) {
+            <div>
+              <span class="pr">{{ f.pr }}</span> <b>{{ f.parts[0] }}<em>{{ f.parts[1] }}</em></b>
+            </div>
+          }
         </div>
         <p class="ru">{{ it.verb.ru }}</p>
         <p class="meta">

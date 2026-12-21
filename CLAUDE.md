@@ -47,6 +47,7 @@ All components are standalone. State lives in signals (`signal`/`computed`/`effe
 ### Other
 
 - Moving progress between devices: `exportJson`/`importJson` in `ProgressService`. Import only checks that the file contains `cards`.
+- `conjugate()` in `core/conjugation.ts` derives all six present-tense forms from `az` and `ti` (the dictionary stores only those two). The intro card shows them. Verbs the rule gets wrong (съм, знам, ям) are listed by id in `IRREGULAR_PRESENT`.
 - `splitEnding()` splits a form into the stem it shares with the "аз" form and the ending, so the UI can highlight the ending.
 - Hosting requires an SPA fallback (every path serves `index.html`); `index.html` sets `<base href="/">`.
 - Renaming the localStorage keys (`bulgarian-trainer.progress`, `bulgarian-trainer.overrides`) wipes users' saved progress and edits, so once the app has real users any rename needs a migration from the old keys.

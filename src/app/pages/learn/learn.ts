@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { conjugate, PRONOUNS } from '../../core/conjugation';
 import { GROUP_NAMES, Verb } from '../../core/models';
 import { ProgressService } from '../../core/progress.service';
 import { isCorrect, shuffle, splitEnding } from '../../core/text';
@@ -72,6 +73,12 @@ export class Learn {
   readonly parts = computed(() => {
     const v = this.item()?.verb;
     return v ? splitEnding(v.az, v.ti) : ['', ''];
+  });
+  /** Full present tense for the intro card, with endings split off for highlighting. */
+  readonly forms = computed(() => {
+    const v = this.item()?.verb;
+    if (!v) return [];
+    return conjugate(v).map((f, i) => ({ pr: PRONOUNS[i], parts: splitEnding(v.az, f) }));
   });
 
   constructor() {
