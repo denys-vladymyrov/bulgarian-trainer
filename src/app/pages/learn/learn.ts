@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { conjugate, PRONOUNS } from '../../core/conjugation';
+import { addStress, conjugate, PRONOUNS, stressOf, stressParts } from '../../core/conjugation';
 import { GROUP_NAMES, Verb } from '../../core/models';
 import { ProgressService } from '../../core/progress.service';
 import { isCorrect, shuffle, splitEnding } from '../../core/text';
@@ -72,13 +72,21 @@ export class Learn {
   });
   readonly parts = computed(() => {
     const v = this.item()?.verb;
-    return v ? splitEnding(v, v.ti) : ['', ''];
+    return v ? stressParts(splitEnding(v, v.ti), stressOf(v, 1)) : ['', ''];
+  });
+  /** The "аз" form with its stress mark, for display only. */
+  readonly azStressed = computed(() => {
+    const v = this.item()?.verb;
+    return v ? addStress(v.az, stressOf(v, 0)) : '';
   });
   /** Full present tense (intro card, and after the "ти" answer), endings split off for highlighting. */
   readonly forms = computed(() => {
     const v = this.item()?.verb;
     if (!v) return [];
-    return conjugate(v).map((f, i) => ({ pr: PRONOUNS[i], parts: splitEnding(v, f) }));
+    return conjugate(v).map((f, i) => ({
+      pr: PRONOUNS[i],
+      parts: stressParts(splitEnding(v, f), stressOf(v, i)),
+    }));
   });
 
   constructor() {

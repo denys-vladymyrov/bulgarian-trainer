@@ -48,7 +48,7 @@
           <input type="checkbox" [checked]="p.custom().has(v.id)" (change)="p.toggleCustom(v.id)" [attr.aria-label]="'В набор: ' + v.az" />
         </label>
         <div class="forms">
-          <b>{{ v.az }}</b>
+          <b>{{ az(v) }}</b>
           <span class="ti">ти {{ ending(v)[0] }}<em>{{ ending(v)[1] }}</em></span>
         </div>
         <div class="ru">

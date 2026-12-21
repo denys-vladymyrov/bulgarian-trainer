@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { GROUP_NAMES, Verb, VerbStatus } from '../../core/models';
 import { ProgressService } from '../../core/progress.service';
+import { addStress, stressOf, stressParts } from '../../core/conjugation';
 import { splitEnding } from '../../core/text';
 import { VerbService } from '../../core/verb.service';
 
@@ -57,7 +58,11 @@ export class Verbs {
   });
 
   ending(v: Verb): [string, string] {
-    return splitEnding(v, v.ti);
+    return stressParts(splitEnding(v, v.ti), stressOf(v, 1));
+  }
+
+  az(v: Verb): string {
+    return addStress(v.az, stressOf(v, 0));
   }
 
   selectShown(): void {

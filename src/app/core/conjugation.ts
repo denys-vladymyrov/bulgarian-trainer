@@ -2,6 +2,36 @@ import { Verb } from './models';
 
 export const PRONOUNS = ['аз', 'ти', 'той/тя', 'ние', 'вие', 'те'] as const;
 
+const VOWEL = /[аеиоуъюяѝ]/i;
+const MARK = '\u0301';
+
+/** Stressed syllable of the form for PRONOUNS[person], if known. */
+export function stressOf(v: Verb, person: number): number | undefined {
+  return typeof v.st === 'number' ? v.st : v.st?.[person];
+}
+
+/** Puts an acute accent after the stressed vowel. Monosyllables stay unmarked, as in dictionaries. */
+export function addStress(word: string, syllable: number | undefined): string {
+  if (!syllable) return word;
+  const vowels = [...word].flatMap((ch, i) => (VOWEL.test(ch) ? [i] : []));
+  if (vowels.length < 2 || syllable > vowels.length) return word;
+  const at = vowels[syllable - 1] + 1;
+  return word.slice(0, at) + MARK + word.slice(at);
+}
+
+/** addStress() for a form already split into stem and ending (see splitEnding). */
+export function stressParts(
+  [stem, end]: [string, string],
+  syllable: number | undefined,
+): [string, string] {
+  const full = addStress(stem + end, syllable);
+  const at = full.indexOf(MARK);
+  if (at < 0) return [stem, end];
+  return at <= stem.length
+    ? [full.slice(0, stem.length + 1), full.slice(stem.length + 1)]
+    : [stem, full.slice(stem.length)];
+}
+
 /** Forms for той, ние, вие, те where the rule below is wrong, by verb id. */
 const IRREGULAR_PRESENT: Record<number, string[]> = {
   1: ['е', 'сме', 'сте', 'са'], // съм

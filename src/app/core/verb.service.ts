@@ -13,7 +13,12 @@ export class VerbService {
 
   readonly verbs = computed<Verb[]>(() => {
     const o = this.overrides();
-    return this.base.map((v) => (o[v.id] ? { ...v, ...o[v.id] } : v));
+    return this.base.map((v) => {
+      const edit = o[v.id];
+      if (!edit) return v;
+      // The stress was looked up for the original forms, so an edited form loses it
+      return edit.az || edit.ti ? { ...v, ...edit, st: undefined } : { ...v, ...edit };
+    });
   });
 
   readonly byId = computed(() => new Map(this.verbs().map((v) => [v.id, v])));

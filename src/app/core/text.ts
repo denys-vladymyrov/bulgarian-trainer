@@ -11,6 +11,7 @@ export function normalize(s: string): string {
   return s
     .toLowerCase()
     .replace(/ё/g, 'е')
+    .replace(/[\u0300\u0301]/g, '')
     .replace(/[.,!?]/g, '')
     .replace(/\s+/g, ' ')
     .trim()

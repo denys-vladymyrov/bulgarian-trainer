@@ -42,7 +42,7 @@
       }
       @case ('ti') {
         <p class="hint">Выбери форму для «ти»</p>
-        <p class="given">аз <b>{{ it.verb.az }}</b> — {{ it.verb.ru }}</p>
+        <p class="given">аз <b>{{ azStressed() }}</b> — {{ it.verb.ru }}</p>
         <p class="big"><span class="pr">ти</span> …</p>
       }
     }
@@ -92,7 +92,7 @@
       } @else if (result() === false) {
         <span class="n">Правильно:</span>
         @if (step() === 'az') {
-          аз <b>{{ it.verb.az }}</b>
+          аз <b>{{ azStressed() }}</b>
         } @else {
           ти <b>{{ parts()[0] }}<em>{{ parts()[1] }}</em></b>
         }

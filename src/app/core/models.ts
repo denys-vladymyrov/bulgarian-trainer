@@ -13,6 +13,12 @@ export interface Verb {
   level: 1 | 2 | 3;
   /** Conjugation: '1' (-еш), '2' (-иш), '3' (-аш/-яш), 'irr' = irregular */
   group: '1' | '2' | '3' | 'irr';
+  /**
+   * Stressed syllable, counted from the start of the word: ка́звам = 1, чета́ = 2.
+   * The same for all six present-tense forms; an array (one per person) only where it moves (ям).
+   * Missing when no dictionary confirmed it, and dropped when the user edits "аз" or "ти".
+   */
+  st?: number | number[];
 }
 
 /** Progress for one verb (Leitner-system spaced repetition). */

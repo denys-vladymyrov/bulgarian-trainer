@@ -26,7 +26,7 @@ All components are standalone. State lives in signals (`signal`/`computed`/`effe
 
 ### Data: two layers
 
-1. **Dictionary.** `src/app/data/verbs.json` is loaded with a static `import` (`resolveJsonModule`) and is bundled into the app. Its fields are described by `Verb` in `core/models.ts`: `id`, `az`, `ti`, `ru`, `pf?`, `level` 1–3, `group` `'1'|'2'|'3'|'irr'`. **`id` is the key for progress and edits in localStorage, so never change or reuse existing ids.**
+1. **Dictionary.** `src/app/data/verbs.json` is loaded with a static `import` (`resolveJsonModule`) and is bundled into the app. Its fields are described by `Verb` in `core/models.ts`: `id`, `az`, `ti`, `ru`, `pf?`, `level` 1–3, `group` `'1'|'2'|'3'|'irr'`, `st?` (stressed syllable, see below). **`id` is the key for progress and edits in localStorage, so never change or reuse existing ids.**
 2. **User edits.** `VerbService` (`core/verb.service.ts`) stores partial `VerbOverride` objects by id in localStorage under `bulgarian-trainer.overrides`. `verbs()` is the base dictionary with the edits applied on top. All other code reads verbs through `VerbService.verbs()`/`get()` and never imports the JSON directly. The settings page can export the dictionary with edits applied, to replace `verbs.json`.
 
 ### Progress: `ProgressService` (`core/progress.service.ts`)
@@ -48,6 +48,7 @@ All components are standalone. State lives in signals (`signal`/`computed`/`effe
 
 - Moving progress between devices: `exportJson`/`importJson` in `ProgressService`. Import only checks that the file contains `cards`.
 - `conjugate()` in `core/conjugation.ts` derives all six present-tense forms from `az` and `ti` (the dictionary stores only those two). The intro card shows them, and so does every verb's "ти" step once it is answered. Verbs the rule gets wrong (съм, знам, ям) are listed by id in `IRREGULAR_PRESENT`.
+- Stress: `st` is the stressed syllable counted from the start of the word. It is the same in all six present-tense forms (checked on 400 verbs), so one number per verb is enough; only ям needs a per-person array. `addStress()`/`stressParts()` in `core/conjugation.ts` add an acute accent (U+0301) for display, `normalize()` strips it from typed answers, and answer options never show it (it would give the right option away). The values come from Wiktionary (kaikki.org dump) cross-checked against rechnik.chitanka.info; look up reflexive verbs under their "се" form too (катеря се). A verb with no reliable source gets no `st`. Never guess `st` for new verbs: look it up. Editing "аз" or "ти" in the app drops `st`.
 - `splitEnding(verb, form)` splits a form into the stem it shares with the "аз" form and the ending, so the UI can highlight the ending. The stem is at most "аз" minus 1 letter, or minus 2 in group 3, so the ending keeps its vowel (казв|ам, казв|а).
 - Hosting requires an SPA fallback (every path serves `index.html`); `index.html` sets `<base href="/">`.
 - Renaming the localStorage keys (`bulgarian-trainer.progress`, `bulgarian-trainer.overrides`) wipes users' saved progress and edits, so once the app has real users any rename needs a migration from the old keys.
