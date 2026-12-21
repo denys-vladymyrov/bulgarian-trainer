@@ -99,6 +99,16 @@
       }
     </div>
 
+    @if (step() === 'ti' && result() !== null) {
+      <div class="intro after">
+        @for (f of forms(); track f.pr) {
+          <div>
+            <span class="pr">{{ f.pr }}</span> <b>{{ f.parts[0] }}<em>{{ f.parts[1] }}</em></b>
+          </div>
+        }
+      </div>
+    }
+
     <div class="act">
       @if (step() === 'intro') {
         <button class="btn" (click)="next()">Запомнил, проверь меня →</button>

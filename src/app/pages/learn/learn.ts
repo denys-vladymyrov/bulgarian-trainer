@@ -74,7 +74,7 @@ export class Learn {
     const v = this.item()?.verb;
     return v ? splitEnding(v.az, v.ti) : ['', ''];
   });
-  /** Full present tense for the intro card, with endings split off for highlighting. */
+  /** Full present tense (intro card, and after the "ти" answer), endings split off for highlighting. */
   readonly forms = computed(() => {
     const v = this.item()?.verb;
     if (!v) return [];

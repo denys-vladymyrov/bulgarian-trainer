@@ -52,4 +52,5 @@ em { font-style: normal; color: var(--gd); background: var(--gs); border-radius:
 .done { text-align: center; h2 { margin: 0 0 8px; font-size: 28px; } .act { justify-content: center; margin-top: 18px; }
   .score b { font-size: 40px; color: var(--g); } }
 .intro .pr { margin-right: .3em; }
+.intro.after { font-size: 20px; margin: 0 0 16px; }
 @media (hover: none) { .kbd { display: none; } }
