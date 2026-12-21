@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-"Bulgarian Trainer" (`bulgarian-trainer`) is a Bulgarian language trainer built with Angular 21. It currently covers verbs only; other vocabulary is planned, so keep names and UI copy that aren't verb-specific generic. It is a static SPA with no backend. The UI is in Russian and the learning content is in Bulgarian, so user-facing strings must stay in Russian. Code comments are in English.
+"Bulgarian Trainer" (`bulgarian-trainer`) is a Bulgarian language trainer built with Angular 22. It currently covers verbs only; other vocabulary is planned, so keep names and UI copy that aren't verb-specific generic. It is a static SPA with no backend. The UI is in Russian and the learning content is in Bulgarian, so user-facing strings must stay in Russian. Code comments are in English.
 
 ## Commands
 
@@ -16,13 +16,13 @@ npm run watch                              # dev build in watch mode
 npx prettier --write "src/**/*.{ts,html,scss}"   # formatting (.prettierrc: width 100, single quotes)
 ```
 
-- Requires Node.js 20.19+ or 22.12+.
+- Requires Node.js 22.22.3+ or 24.15+ (Angular 22).
 - **There are no tests and no linter.** `npm test` (`ng test`) is in the scripts and `tsconfig.spec.json` expects Vitest, but `vitest` is not installed, there are no `*.spec.ts` files, and the schematics in `angular.json` generate files with `skipTests: true`. Use `npm run build` to verify changes: `tsconfig.json` enables `strict` and `strictTemplates`, so the build catches errors in both TS and templates.
 - Production build budgets: initial bundle 800 kB (warning) / 2 MB (error), per-component styles 4 kB (warning) / 8 kB (error). Shared styles (`.btn`, `.seg`, `.lnk`, CSS variables using `light-dark()`) live in `src/styles.scss`; don't duplicate them in components.
 
 ## Architecture
 
-All components are standalone. State lives in signals (`signal`/`computed`/`effect`); there are no NgModules and no RxJS store. Each component has its own `.html` and `.scss`, and templates use the new control flow (`@if`/`@for`). Routes are in `src/app/app.routes.ts`: `''` (Home), `learn`, `verbs`, `settings`.
+All components are standalone. State lives in signals (`signal`/`computed`/`effect`); there are no NgModules and no RxJS store. The app is zoneless and components use the Angular 22 default change detection (OnPush), so anything a template shows must be a signal: a plain field changed after an `await` or timer will not re-render. Each component has its own `.html` and `.scss`, and templates use the new control flow (`@if`/`@for`). Routes are in `src/app/app.routes.ts`: `''` (Home), `learn`, `verbs`, `settings`.
 
 ### Data: two layers
 

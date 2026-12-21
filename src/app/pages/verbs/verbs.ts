@@ -23,7 +23,11 @@ export class Verbs {
   readonly status = signal<StatusFilter>('all');
   readonly editing = signal<number | null>(null);
 
-  readonly statusLabels: Record<VerbStatus, string> = { new: 'новый', learning: 'учу', learned: 'выучен' };
+  readonly statusLabels: Record<VerbStatus, string> = {
+    new: 'новый',
+    learning: 'учу',
+    learned: 'выучен',
+  };
   readonly statusFilters: [StatusFilter, string][] = [
     ['all', 'Все'],
     ['new', 'Новые'],
@@ -38,12 +42,18 @@ export class Verbs {
     const st = this.status();
     const custom = this.p.custom();
     this.p.state();
-    return this.vs.verbs().filter(
-      (v) =>
-        (!lvl || v.level === lvl) &&
-        (!q || v.az.includes(q) || v.ti.includes(q) || v.ru.toLowerCase().replace(/ё/g, 'е').includes(q) || v.pf?.includes(q)) &&
-        (st === 'all' || (st === 'custom' ? custom.has(v.id) : this.p.status(v.id) === st)),
-    );
+    return this.vs
+      .verbs()
+      .filter(
+        (v) =>
+          (!lvl || v.level === lvl) &&
+          (!q ||
+            v.az.includes(q) ||
+            v.ti.includes(q) ||
+            v.ru.toLowerCase().replace(/ё/g, 'е').includes(q) ||
+            v.pf?.includes(q)) &&
+          (st === 'all' || (st === 'custom' ? custom.has(v.id) : this.p.status(v.id) === st)),
+      );
   });
 
   ending(v: Verb): [string, string] {

@@ -1,4 +1,13 @@
-import { Component, ElementRef, HostListener, computed, effect, inject, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { GROUP_NAMES, Verb } from '../../core/models';
 import { ProgressService } from '../../core/progress.service';
@@ -78,15 +87,20 @@ export class Learn {
   private build(): void {
     let items: { verb: Verb; isNew: boolean }[] = [];
     if (this.mode === 'custom') {
-      items = shuffle([...this.progress.custom()].map((id) => this.verbs.get(id)).filter((v): v is Verb => !!v)).map(
-        (verb) => ({ verb, isNew: !this.progress.card(verb.id) }),
-      );
+      items = shuffle(
+        [...this.progress.custom()].map((id) => this.verbs.get(id)).filter((v): v is Verb => !!v),
+      ).map((verb) => ({ verb, isNew: !this.progress.card(verb.id) }));
     } else if (this.mode === 'hard') {
-      items = this.progress.hard().slice(0, 20).map((verb) => ({ verb, isNew: false }));
+      items = this.progress
+        .hard()
+        .slice(0, 20)
+        .map((verb) => ({ verb, isNew: false }));
     } else if (this.mode === 'level') {
       const lvl = Number(this.route.snapshot.queryParamMap.get('level') ?? 1);
       const seen = this.verbs.verbs().filter((v) => v.level === lvl && this.progress.card(v.id));
-      items = shuffle(seen).slice(0, 20).map((verb) => ({ verb, isNew: false }));
+      items = shuffle(seen)
+        .slice(0, 20)
+        .map((verb) => ({ verb, isNew: false }));
     } else {
       items = this.progress.todayQueue();
     }
@@ -208,7 +222,12 @@ export class Learn {
     if (e.key === 'Enter') {
       e.preventDefault();
       this.check();
-    } else if (this.choice() && this.step() !== 'intro' && this.result() === null && /^[1-4]$/.test(e.key)) {
+    } else if (
+      this.choice() &&
+      this.step() !== 'intro' &&
+      this.result() === null &&
+      /^[1-4]$/.test(e.key)
+    ) {
       const opt = this.options()[Number(e.key) - 1];
       if (opt) this.pick(opt);
     }
@@ -225,9 +244,12 @@ const IRREGULAR_FAKES: Record<string, { az: string[]; ti: string[] }> = {
 function fakeForms(v: Verb, person: 'az' | 'ti'): string[] {
   if (v.group === 'irr') return IRREGULAR_FAKES[v.az]?.[person] ?? [];
   const stem = v.group === '3' ? v.az.slice(0, -2) : v.az.slice(0, -1);
-  const out = person === 'ti'
-    ? ENDINGS.map((e) => stem + e)
-    : v.group === '3' ? [stem + 'я', stem + 'а'] : [stem + 'ам', stem + (v.az.endsWith('я') ? 'а' : 'я')];
+  const out =
+    person === 'ti'
+      ? ENDINGS.map((e) => stem + e)
+      : v.group === '3'
+        ? [stem + 'я', stem + 'а']
+        : [stem + 'ам', stem + (v.az.endsWith('я') ? 'а' : 'я')];
   const right = person === 'ti' ? v.ti : v.az;
   return out.filter((f) => f !== right && f.length > 2);
 }
