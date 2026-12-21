@@ -14,6 +14,7 @@ npm start                                  # ng serve, dev server at http://loca
 npm run build                              # production build to dist/bulgarian-trainer/browser
 npm run watch                              # dev build in watch mode
 npx prettier --write "src/**/*.{ts,html,scss}"   # formatting (.prettierrc: width 100, single quotes)
+npm run check-verbs -- <kaikki.jsonl> [--chitanka] [--write]   # check verbs.json against dictionaries
 ```
 
 - Requires Node.js 22.22.3+ or 24.15+ (Angular 22).
@@ -48,7 +49,7 @@ All components are standalone. State lives in signals (`signal`/`computed`/`effe
 
 - Moving progress between devices: `exportJson`/`importJson` in `ProgressService`. Import only checks that the file contains `cards`.
 - `conjugate()` in `core/conjugation.ts` derives all six present-tense forms from `az` and `ti` (the dictionary stores only those two). The intro card shows them, and so does every verb's "ти" step once it is answered. Verbs the rule gets wrong (съм, знам, ям) are listed by id in `IRREGULAR_PRESENT`.
-- Stress: `st` is the stressed syllable counted from the start of the word. It is the same in all six present-tense forms (checked on 400 verbs), so one number per verb is enough; only ям needs a per-person array. `addStress()`/`stressParts()` in `core/conjugation.ts` add an acute accent (U+0301) for display, `normalize()` strips it from typed answers, and answer options never show it (it would give the right option away). The values come from Wiktionary (kaikki.org dump) cross-checked against rechnik.chitanka.info; look up reflexive verbs under their "се" form too (катеря се). A verb with no reliable source gets no `st`. Never guess `st` for new verbs: look it up. Editing "аз" or "ти" in the app drops `st`.
+- Stress: `st` is the stressed syllable counted from the start of the word. It is the same in all six present-tense forms (checked on 400 verbs), so one number per verb is enough; only ям needs a per-person array. `addStress()`/`stressParts()` in `core/conjugation.ts` add an acute accent (U+0301) for display, `normalize()` strips it from typed answers, and answer options never show it (it would give the right option away). The values come from Wiktionary (kaikki.org dump) cross-checked against rechnik.chitanka.info. Never guess `st` for a new verb: run `npm run check-verbs` (see the header of `scripts/check-verbs.mjs`), which also checks `conjugate()` against Wiktionary's tables and looks up reflexive verbs under their "се" form. It imports `conjugation.ts` directly, so that file must keep only type imports (`import type`). Verbs checked by hand are listed in its `REVIEWED`. Editing "аз" or "ти" in the app drops `st`.
 - `splitEnding(verb, form)` splits a form into the stem it shares with the "аз" form and the ending, so the UI can highlight the ending. The stem is at most "аз" minus 1 letter, or minus 2 in group 3, so the ending keeps its vowel (казв|ам, казв|а).
 - Hosting requires an SPA fallback (every path serves `index.html`); `index.html` sets `<base href="/">`.
 - Renaming the localStorage keys (`bulgarian-trainer.progress`, `bulgarian-trainer.overrides`) wipes users' saved progress and edits, so once the app has real users any rename needs a migration from the old keys.

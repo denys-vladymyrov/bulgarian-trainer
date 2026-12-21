@@ -1,4 +1,4 @@
-import { Verb } from './models';
+import type { Verb } from './models';
 
 export const PRONOUNS = ['аз', 'ти', 'той/тя', 'ние', 'вие', 'те'] as const;
 
